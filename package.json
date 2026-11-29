@@ -1,0 +1,8 @@
+{
+  "name": "last-zombie-ball",
+  "version": "1.0.0",
+  "description": "Last Zombie Ball - 시민 vs 좀비 공 던지기 멀티플레이",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "dependencies": { "ws": "^8.18.0" }
+}
