@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Zombie Ball</title>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="loading"><div id="loadStage"></div><div class="load-ui"><div class="logo">LAST ZOMBIE BALL</div><div id="loadText">차를 수리하는 중...</div><div class="bar"><i id="loadBar"></i></div></div></div>
+<div id="bgStage"></div>
+<div id="toast"></div>
+<pre id="err"></pre>
+<div id="dbg"></div>
+
+<section id="menu" class="screen on">
+  <div class="menu-wallet"><i data-ic="credit"></i> <b class="walletN">0</b> 크레딧</div>
+  <div class="menu-bottom">
+    <input id="nameInput" maxlength="12" placeholder="닉네임" autocomplete="off">
+    <div class="menu-btns">
+      <button id="btnPlay" class="btn big">▶ 플레이</button>
+      <button id="btnShop" class="btn big yellow">상점</button>
+    </div>
+  </div>
+</section>
+
+<section id="mode" class="screen">
+  <h2>어떻게 플레이할까요?</h2>
+  <div class="row">
+    <button id="btnFriend" class="btn big"><i data-ic="citizen"></i><i data-ic="zombie"></i> 친구랑 하기</button>
+    <button id="btnSolo" class="btn big green"><i data-ic="zombie"></i> 혼자하기</button>
+  </div>
+  <div class="row"><button id="btnTut" class="btn ghost">튜토리얼</button><button id="btnIntro" class="btn ghost">인트로 다시 보기</button></div>
+  <div class="rankbox"></div>
+  <button class="btn ghost back" data-go="menu">← 뒤로</button>
+</section>
+
+<section id="friend" class="screen">
+  <h2>친구랑 하기</h2>
+  <div class="row">
+    <div class="panel">
+      <h3>입장 코드</h3>
+      <input id="codeInput" maxlength="4" placeholder="ABCD" autocomplete="off">
+      <button id="btnJoin" class="btn">입장</button>
+    </div>
+    <div class="panel">
+      <h3>새 방</h3>
+      <button id="btnCreate" class="btn green">방 생성하기</button>
+    </div>
+  </div>
+  <button class="btn ghost back" data-go="mode">← 뒤로</button>
+</section>
+
+<section id="lobby" class="screen">
+  <div class="lobby-main">
+  <div class="lobby-head">
+    <h2>내 팀 <small id="roomCount"></small></h2>
+    <div class="codebox">입장 코드 <b id="roomCode"></b></div>
+    <div class="lobby-btns">
+      <button id="btnReady" class="btn">준비</button>
+      <button id="btnStart" class="btn green">게임 시작</button>
+      <button id="btnLeave" class="btn ghost">나가기</button>
+    </div>
+  </div>
+  <div id="slots"></div>
+  <div class="chat">
+    <div class="chat-head">💬 방 채팅 <span>시작 시 삭제</span></div>
+    <div id="chatLog"><div class="chat-empty">팀에게 인사하세요. 메시지는 게임이 시작되면 삭제됩니다.</div></div>
+    <div class="chips"><button>안녕!</button><button>준비 완료!</button><button>잠깐만</button><button>가자!</button></div>
+    <form id="chatForm"><input id="chatInput" maxlength="60" placeholder="방에 메시지..." autocomplete="off"><button class="btn">전송</button></form>
+  </div>
+  </div>
+  <aside class="rankbox"></aside>
+</section>
+
+<section id="intro" class="screen"><div id="introStage"></div><div id="introSub"></div><div id="introFlash"></div><div id="introFade"></div><button id="introSkip" class="btn ghost">건너뛰기 ▶▶</button></section>
+
+<section id="shop" class="screen">
+  <div class="shop-top"><div class="shop-wallet"><i data-ic="credit"></i> <b class="walletN">0</b></div><h2>상점</h2></div>
+  <div class="shop-body">
+    <div class="shop-left"><div class="spot"></div><canvas id="shopCanvas" width="480" height="560"></canvas><div id="shopName"></div><div id="shopAction"></div></div>
+    <div class="shop-right"><div id="shopGrid"></div></div>
+  </div>
+  <div class="shop-bottom"><button id="shopBack" class="btn yellow back">◀</button><div class="tabs"><button id="tabCit" class="tab on">시민 스킨</button><button id="tabZom" class="tab">좀비 스킨</button><button id="tabBall" class="tab">공 스킨</button></div></div>
+</section>
+
+<section id="game" class="screen">
+  <canvas id="gameCanvas"></canvas>
+  <div id="hudCoins"></div>
+  <div id="hudTop"><div id="hudCounts"></div><div id="hudTimer">3:00</div><div id="hudRole"></div></div>
+  <div id="crosshair"></div>
+  <div id="charge"><img id="chgImg" alt=""><span id="chargeTxt">25%</span></div><div id="stamWrap"><div id="stamFill"></div></div>
+  <div id="hitFeed"></div>
+  <div id="tutBox"><canvas class="cheer" id="tutFace" width="160" height="208" data-team="citizen" data-skin="h1" data-ph="0"></canvas><div class="tut-text"><b>경찰관</b><p id="tutSay"></p><div id="tutDots"></div></div><button id="tutSkip" class="btn ghost">건너뛰기</button></div>
+  <div id="cdWrap"><div id="cdFill"></div><div id="cdText"></div></div>
+  <div id="countdown"></div>
+  <div id="lockHint">화면을 클릭해서 시점 고정 · (안 되면 방향키 / 우클릭 드래그) · Shift: 달리기 · Ctrl: 마우스 보이기 · 꾹 클릭: 공 충전</div>
+  <div id="vignette"></div>
+  <div id="roulette"><div id="rlTitle"></div><div class="rl-wrap"><canvas id="rlCanvas" width="440" height="440"></canvas><div class="rl-pointer">▼</div></div><div id="rlResult"></div></div>
+  <div id="flash"></div>
+</section>
+
+<section id="result" class="screen">
+  <div id="resTitle"></div>
+  <div id="resSub"></div>
+  <div id="resCredits"></div>
+  <div class="table-wrap"><table id="resTable"></table></div>
+  <div id="resBtns"></div>
+</section>
+
+<div id="scare"><canvas id="scareCanvas"></canvas></div>
+<script src="shared.js"></script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
